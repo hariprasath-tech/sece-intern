@@ -1,0 +1,44 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: ticketflow-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?set MONGO_ROOT_USER in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-ticketflow}
+    volumes:
+      - mongo_data:/data/db
+    # No "ports:" on purpose -> database is reachable only inside the compose network.
+    networks: [internal]
+
+  backend:
+    build:
+      context: ./backend
+    container_name: ticketflow-backend
+    restart: unless-stopped
+    depends_on: [mongodb]
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      MONGO_URI: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/${MONGO_DATABASE:-ticketflow}?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+    networks: [internal]
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ticketflow-frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks: [internal]
+
+volumes:
+  mongo_data:
+
+networks:
+  internal:

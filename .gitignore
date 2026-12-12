@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets (only *.example files are allowed in git)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.secrets/
+
+# Logs and runtime output
+logs/
+*.log
+
+# Build output
+dist/
+build/
+coverage/
+
+# Local editor, OS and AI-agent files
+.vscode/
+.idea/
+.DS_Store
+.codex/
+.claude/
